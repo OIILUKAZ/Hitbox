@@ -1,0 +1,39 @@
+{
+  "branches": [
+    "main",
+    "dev"
+  ],
+  "preset": "conventionalcommits",
+  "plugins": [
+    [
+      "@semantic-release/exec",
+      {
+        "prepareCmd": "./gradlew generatePatchesList \\\n  && jq '.version=\\\"${nextRelease.version}\\\"' patches-list.json > patches-list.json.tmp && mv patches-list.json.tmp patches-list.json"
+      }
+    ],
+    [
+      "@semantic-release/git",
+      {
+        "assets": [
+          "CHANGELOG.md",
+          "gradle.properties",
+          "patches-list.json",
+          "README.md",
+          "PATCHES.md"
+        ],
+        "message": "chore: Release v${nextRelease.version} [skip ci]\\n\\n${nextRelease.notes}"
+      }
+    ],
+    [
+      "@semantic-release/github",
+      {
+        "assets": [
+          {
+            "path": "patches/build/libs/patches-!(*sources*|*javadoc*).mpp?(.asc)"
+          }
+        ],
+        "successComment": false
+      }
+    ]
+  ]
+}
